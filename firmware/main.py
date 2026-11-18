@@ -15,15 +15,19 @@ while True:
         if (bounceless_loops >= 4):
             button_stable = button_curr
             bounceless_loops = 0
-            print("BUTTON:", button_curr)
+            print(f"BUTTON:{1 - button_stable}")
         else:
             bounceless_loops += 1
     else:
         bounceless_loops = 0
+    if (pot_curr < 400):
+        pot_curr = 0
+    elif (pot_curr > 65100):
+        pot_curr = 65535
 
-    if (abs(pot_prev - pot_curr) > 1000):
-        print("POT:", pot_curr / 65535)
+    if (abs(pot_prev - pot_curr) > 1000 or (pot_curr in (0, 65535) and pot_curr != pot_prev)):
+        print(f"POT:{pot_curr / 65535:.2f}")
         pot_prev = pot_curr
-
+    
     time.sleep_ms(10)
 
