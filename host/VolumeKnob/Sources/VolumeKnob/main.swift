@@ -5,7 +5,7 @@ guard let portPath = SerialPort.findFeatherPort() else {
     exit(1)
 }
 
-gaurd let serial = SerialPort(path: portPath) else {
+guard let serial = SerialPort(path: portPath) else {
     print("Couldn't open port")
     exit(1)
 }
@@ -14,9 +14,10 @@ while let line = serial.readLine() {
     if let event = parseMessage(line) {
         switch event {
             case .button(let pressed):
-            print("Button:", pressed)
+                print("Button:", pressed)
             case .pot(let value):
-            print("Pot:", value)
+                print("Pot:", value)
+                setSystemVolume(value)
         }
     }
 }

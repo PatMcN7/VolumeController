@@ -1,10 +1,10 @@
 import Foundation
 import Darwin
 
-static class SerialPort {
+class SerialPort {
     private var fd: Int32 = -1
 
-    func findFeatherPort() -> String? {
+    static func findFeatherPort() -> String? {
         guard let entries = try?
         FileManager.default.contentsOfDirectory(atPath: "/dev") else {
             return nil
@@ -27,8 +27,8 @@ static class SerialPort {
         var config = termios()
         tcgetattr(fd, &config)
         cfmakeraw(&config)
-        cfspetspeed(&config, speed_t(B115200))
-        tcsetattr(fdm TCSANOW, &config)
+        cfsetspeed(&config, speed_t(B115200))
+        tcsetattr(fd, TCSANOW, &config)
     }
 
     func readLine() -> String? {
