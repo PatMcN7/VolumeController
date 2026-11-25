@@ -1,3 +1,4 @@
+import Foundation
 import CoreAudio
 import AudioToolbox
 
@@ -22,4 +23,13 @@ func setSystemVolume(_ volume: Float) {
         mElement: kAudioObjectPropertyElementMain
     )
     _ = AudioObjectSetPropertyData(deviceID, &volAddr, 0, nil, volSize, &vol)
+}
+
+func setMusicVolume(_ volume: Float) {
+    let pct = Int(volume * 100)
+    let script = "if application \"Music\" is running then tell application \"Music\" to set sound volume to \(pct)"
+    let task = Process()
+    task.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
+    task.arguments = ["-e", script]
+    try? task.run()
 }

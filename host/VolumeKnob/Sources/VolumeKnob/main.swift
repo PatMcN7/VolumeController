@@ -10,14 +10,29 @@ guard let serial = SerialPort(path: portPath) else {
     exit(1)
 }
 
+print("Connected to \(portPath)")
+print("Controlling System Audio")
+
+var controllingMusic = false
+
 while let line = serial.readLine() {
     if let event = parseMessage(line) {
         switch event {
             case .button(let pressed):
-                print("Button:", pressed)
+                if (pressed) {
+                    controllingMusic = !controllingMusic
+                    if (controllingMusic) {
+                        print("Controlling Apple Music")
+                    } else {
+                        print("Controlling System Audio")
+                    }
+                }
             case .pot(let value):
-                print("Pot:", value)
-                setSystemVolume(value)
+                if (controllingMusic) {
+                    setMusicVolume(value)
+                } else {
+                    setSystemVolume(value)
+                }
         }
     }
 }
