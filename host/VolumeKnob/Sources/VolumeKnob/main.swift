@@ -1,31 +1,28 @@
 import Foundation
 
-guard let portPath = SerialPort.findFeatherPort() else {
-    print("Connect the Volume Knob")
-    exit(1)
-}
-
-guard let serial = SerialPort(path: portPath) else {
-    print("Couldn't open port")
-    exit(1)
-}
-
-print("Connected to \(portPath)")
-print("Controlling System Audio")
-
 var controllingMusic = false
 
-while let line = serial.readLine() {
-    if let event = parseMessage(line) {
-        switch event {
+while true {
+    guard let portPath = SerialPort.findFeatherPort() else {
+        print("Connect volume knob")
+        sleep(1)
+        continue
+    }
+
+    guard let serial = SerialPort(path: portPath) else {
+        sleep(1)
+        continue
+    }
+
+    print("Connected to \(portPath)")
+
+    while let line = serial.readLine() {
+        if let event = parseMessage(line) {
+            switch event {
             case .button(let pressed):
                 if (pressed) {
                     controllingMusic = !controllingMusic
-                    if (controllingMusic) {
-                        print("Controlling Apple Music")
-                    } else {
-                        print("Controlling System Audio")
-                    }
+                    print(controllingMusic ? "Controlling Music" : "Controlling System Audio")
                 }
             case .pot(let value):
                 if (controllingMusic) {
@@ -33,8 +30,13 @@ while let line = serial.readLine() {
                 } else {
                     setSystemVolume(value)
                 }
+            }
+        } else {
+            print("error:", line)
         }
     }
-}
 
-print("Disconnected")
+    serial.close()
+    print("Disconnected")
+    sleep(1)
+}
