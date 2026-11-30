@@ -1,41 +1,94 @@
-# volume-knob
+# Volume Knob
+
+A physical input for my Mac that controls system audio and Apple Music volume.
 
 Final project for CS193 at Purdue.
 
-## Goal
+# Problem
 
-The goal of this project is to create a physical volume mixer for my Mac.
+I don't like having to switch apps all the time to get my music levels right, especially when different songs have different volumes. This project gives me a physical knob and button to adjust audio without switching away from what I'm doing.
 
-## Problem
+## How It Works
 
-Currently it is annoying to change the volume of seperate apps on my Mac, oftentimes I am constantly alt tabbing between whatever game I am playing, my music, and discord to manually change the volume of each app seperately.
+A potentiometer and pushbutton connect to an Adafruit Feather STM32F405 running MicroPython. Pressing the button switches between controlling system audio and Apple Music. Turning the knob changes the selected source's volume.
 
-I find this to be very annoying, and while software exists that tries to solve this, I much prefer a tactile physical interface. Sadly though, the audio mixers that you can buy online are prohibitively expensive, often above 100 dollars, and oriented towards streamers/music producers, and contain many features I don't care about.
+The rgb led on the board tracks the selected source, it is blue for system audio and light red for apple music. The brightness of it increases with volume.
 
-## Solution/MVP
+The firmware debounces the button and filters small potentiometer fluctuations, then sends text messages over USB serial. A Swift app reads those messages and adjusts system volume using Core Audio or Apple Music volume using AppleScript.
 
-I am attempting to create a simplified version of those products, the only functionality I care about is changing what source I am controlling, and then changing the volume of that specific source.
-
-For this I am using a rotary encoder, and a button. Pressing the button toggles to the next audio source, and rotating the encoder changes its volume.
-
-The button and encoder will be read by a microcontroller, which will then forward their input values over USB-C to my Mac. Running on my mac will be the companion app, which will read and decode the data sent over serial by the microcontroller. It will then either change the current target source, or use the Core Audio API to change the volume of the target source.
-
-## Future Plans
-
-In the future I would like to change the input device from an encoder to a motor. This way the knob can give haptic feedback to the user. An example of this is the motor opposing the users input if they attempt to increase the volume above 100% or below 0%.
-
-Another future upgrade would be building an enclosure for the device, so that it has a nicer package and UI instead of a bunch of componenets stuck inside a breadboard.
+The final build uses MicroPython instead of the originally planned C firmware because the Feather supports it well and it made the firmware easier to write. It also uses a potentiometer rather than a rotary encoder because thats all I had on hand.
 
 ## Tech Stack
 
-- C - firmware, processing button and encoder input
-- Python - Serial communication with microcontroller, testing, debugging
-- Swift - MacOS companion app
-- git/github - version control
-- VSCode - IDE
+- **Firmware:** MicroPython, open source neopixel driver (this is included in the repo)
+- **Mac app:** Swift 6.3+, Darwin/POSIX serial I/O, Core Audio, and AudioToolbox.
+- **External tools:** Git, and nvim
+
+## Setup and Running
+
+### 1. Requirements
+
+- A Mac running macOS 13 or later, with an audio output that supports software volume control, such as built-in speakers.
+- Swift 6.3 or newer. With a compatible Xcode/toolchain from [Swift's installation guide](https://www.swift.org/install/macos/). 
+- An **Adafruit Feather STM32F405**, a data-capable USB cable, a pushbutton, a potentiometer, a breadboard, and jumper wires.
+- Apple Music
+
+I know this is annoying I am sorry. You can build the project without the hardware, and read the code and watch the demo. But I know this is hard to grade. If you want to set something up I can bring the board to you and we can do the demo in person and you can ask me questions about it. Once again I am sorry. pmcnaugh@purdue.edu if you want me to show you irl.
+### 2. Clone the repository
+
+```sh
+git clone --branch feat-rgb https://github.com/PatMcN7/VolumeController.git
+cd VolumeController
+```
+### 3. Run the Mac app
+
+From the repository root:
+
+```sh
+cd host/VolumeKnob
+swift run VolumeKnob
+```
+
+### Example IO
+
+With the Feather connected, the terminal should show something like:
+
+```text
+Connected to /dev/cu.usbmodem3369344C31322
+Controlling Music
+Controlling System Audio
+```
+
+some example messages sent by the firmware
+
+```text
+BUTTON:1
+BUTTON:0
+POT:0.50
+```
+## Issues I ran into
+
+Originally I wanted to control any source not just apple music, but MacOS doesn't expose an easy way to do this for any app, and apps have to opt into it. Luckily apps like spotify and apple music do opt in, so I chose to just do apple music since thats what I use. 
+Also all of my hardware was at home, so it was a little weird writing firmware for a board that I didn't have on hand. I did all the wiring over thanksgiving break and tested firmware then.
+## Roadmap
+
+- [x] Connect a physical button and potentiometer to the Feather.
+- [x] Read inputs with MicroPython and debounce/filter the readings.
+- [x] Send button and volume events over USB serial.
+- [x] Parse events in a Swift companion app.
+- [x] Control macOS system volume and Apple Music volume.
+- [x] Switch audio targets with the button.
+- [x] Show the selected mode and volume level on the RGB LED. (this was my on top of mvp feature)
+- [x] Retry the serial connection when the controller disconnects.
+- [ ] Replace the potentiometer with an infinite-turn input, such as a magnetic encoder.
+- [ ] Add motor-driven force feedback, such as resistance at volume limits.
+- [ ] Build an enclosure.
+
+## Demo
+
+[YouTube](https://www.youtube.com/watch?v=n47jsfeCH0k)
 
 ## Project Docs
 
-[Eisenhower Matrix](https://github.com/PatMcN7/volume-knob/blob/main/docs/eisenhower.pdf)
-
-[System Diagram](https://github.com/PatMcN7/volume-knob/blob/main/docs/volume-knob-diagram.drawio.pdf)
+- [Eisenhower Matrix](docs/eisenhower.pdf)
+- [Original planning diagram](docs/volume-knob-diagram.drawio.pdf)
